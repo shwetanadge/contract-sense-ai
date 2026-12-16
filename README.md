@@ -15,6 +15,26 @@ just trying a few questions by hand.
 - Refuses questions that are outside the two documents
 - Shows the sources for every answer in a Streamlit chat app
 - Logs each question to SQLite and each evaluation run to MLflow
+- Lets you upload your own legal PDF and ask about that document instead (see below)
+
+## Upload your own document
+
+In the app, choose **"My uploaded document"** and upload a PDF. The app reads it,
+splits it by its own headings (Article / § / Clause / Section / numbered headings,
+then overlapping ~800-character chunks), and builds an index just for that file.
+
+- The uploaded document is **per-session only**: it is not saved to disk, it is
+  never added to the GDPR/HGB index, and it is never mixed with the GDPR/HGB
+  answers. Switching back to "GDPR & HGB (built-in)" -- or uploading a different
+  file -- clears the previous answers, so an answer is never shown against the
+  wrong document.
+- Answers about your document use the same retrieval, re-ranking and citation
+  display as the built-in regulations, with a stricter relevance check: if the
+  question's subject is not in your document, the app says exactly
+  "Not found in this document." instead of showing loosely related passages.
+- Questions about an uploaded document are **not** written to the SQLite query log.
+- This is a technical project, **not legal advice**. Answers are extracts from
+  the document you uploaded, nothing more.
 
 ## How it works
 
@@ -152,7 +172,7 @@ python -m scripts.test_dpo
 ```
 src/
   ingestion/   PDF reading, cleaning and chunking
-  retrieval/   embeddings, search, re-ranker
+  retrieval/   embeddings, search, re-ranker, uploaded-document index
   analysis/    the LangGraph agent
   storage/     SQLite logging
   app.py       Streamlit app

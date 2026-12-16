@@ -21,6 +21,27 @@ def extract_text(pdf_path):
     return cleaned_text
 
 
+def extract_text_from_upload(uploaded_file):
+    """
+    Reads a PDF uploaded in the Streamlit app (a file-like object, not a
+    path on disk) and returns (cleaned_text, num_pages).
+
+    The file is only ever read in memory in this session: it is not saved
+    to disk and it is never added to the GDPR/HGB index.
+    """
+    raw_text = ""
+    num_pages = 0
+
+    with pdfplumber.open(uploaded_file) as pdf:
+        num_pages = len(pdf.pages)
+        for page in pdf.pages:
+            page_text = page.extract_text()
+            if page_text:
+                raw_text += page_text + "\n"
+
+    return clean_text(raw_text), num_pages
+
+
 def clean_text(text):
     """
     Cleans raw PDF text by fixing common issues. 
